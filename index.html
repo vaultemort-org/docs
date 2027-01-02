@@ -1,1 +1,556 @@
-coming soon...
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vaultemort &amp; Hogvaults · Decentralised, signed, encrypted secrets</title>
+    <meta
+      name="description"
+      content="Vaultemort is a CLI that distributes Ed25519-signed, age-encrypted application secrets over an Iroh peer-to-peer mesh."
+    />
+    <link rel="icon" type="image/png" href="assets/img/vaultemort-icon.png" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("vaultemort-theme");
+          var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          if (theme === "dark") document.documentElement.dataset.theme = "dark";
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./">
+          <img src="assets/img/vaultemort-icon.png" alt="" width="20" height="20" class="brand-icon" />
+          <span class="brand-name">vaultemort</span>
+          <span class="chip">v0.1.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary">
+          <a href="docs/">Docs</a>
+          <a href="#hogvaults" class="hide-xs">Hogvaults</a>
+          <a href="https://github.com/vaultemort-org" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. Hero -->
+      <section class="hero-section">
+        <div class="container">
+          <div class="grid-12">
+            <div class="col-1-7">
+              <p class="eyebrow">ED25519 · AGE · IROH</p>
+              <h1 class="hero-title">Decentralised, signed, encrypted secrets solutions.</h1>
+              <p class="lede">
+                Vaultemort is a CLI that distributes Ed25519-signed, age-encrypted application
+                secrets over an Iroh peer-to-peer mesh. No central server to run. No vendor holding
+                your keys.
+              </p>
+
+              <div class="actions">
+                <a class="btn-primary" href="docs/">Read the docs</a>
+                <a class="link-arrow" href="https://github.com/vaultemort-org/vaultemort/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a>
+              </div>
+
+              <div class="install-bar">
+                <code id="hero-install">cargo install --git https://github.com/vaultemort-org/vaultemort</code>
+                <button class="copy-btn" type="button" data-copy="hero-install" data-copy-raw>Copy</button>
+              </div>
+            </div>
+
+            <div class="col-8-12">
+              <div class="terminal-frame" aria-label="Vaultemort quickstart example">
+                <div class="terminal-head">
+                  <span>quickstart</span>
+                  <span>vaultemort cli</span>
+                </div>
+                <pre class="terminal-body"><code><span class="t-dim"># Create a root identity and initialize the vault</span>
+vaultemort generate-admin
+vaultemort publish <span class="t-flag">--no-confirm</span>
+
+<span class="t-dim"># Store a secret under /app/</span>
+vaultemort publish <span class="t-flag">--set</span> /app/DB_URL <span class="t-str">"postgres://..."</span>
+
+<span class="t-dim"># Create a worker member granted access to /app/</span>
+vaultemort generate-member-id <span class="t-flag">--add-to</span> /app/
+
+<span class="t-dim"># On the worker, sync over the mesh and run your app</span>
+vaultemort run /app/ <span class="t-flag">--</span> ./my-app</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Architecture Diagram -->
+      <section class="section-rule section-block" id="topology">
+        <div class="container">
+          <p class="eyebrow">01 · TOPOLOGY</p>
+          <h2 class="section-h2">One signed and encrypted file. Every node a peer.</h2>
+          <p class="lede">
+            Admins sign a new vault revision and broadcast it over vaultemort mesh. Each node
+            verifies the signature and decrypts only its granted paths.
+          </p>
+
+          <div class="diagram-frame">
+            <svg
+              class="arch-svg"
+              data-animated
+              viewBox="0 0 1200 512"
+              role="img"
+              aria-labelledby="arch-title arch-desc"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <title id="arch-title">Vaultemort and Hogvaults peer-to-peer architecture</title>
+              <desc id="arch-desc">
+                Control nodes (offline Root, Admin CLI, and Hogvaults web WASM and Tauri wrapper)
+                change, sign, and publish a new vaultemort.json revision over the vaultemort mesh.
+                Member nodes (App server, CI runner, and optional redundant agent) sync over the
+                mesh, verify the Ed25519 signature, and decrypt only secrets encrypted to their age
+                keys.
+              </desc>
+
+              <defs>
+                <marker id="arr-publish" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                  <path d="M0,1 L10,5 L0,9 Z" fill="var(--update-border)" />
+                </marker>
+                <marker id="arr-sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                  <path d="M0,1 L10,5 L0,9 Z" fill="var(--add-border)" />
+                </marker>
+                <marker id="arr-admin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                  <path d="M0,1 L10,5 L0,9 Z" fill="var(--amber-border)" />
+                </marker>
+              </defs>
+
+              <!-- Group A: Control -->
+              <rect class="group-box" x="30" y="28" width="280" height="456" rx="8" />
+              <text class="svg-eyebrow svg-mono" x="48" y="54">CONTROL</text>
+
+              <!-- Root (dashed) -->
+              <rect class="node-box is-optional" x="52" y="76" width="236" height="84" rx="8" />
+              <g class="svg-icon-muted" transform="translate(70,104)">
+                <rect x="3" y="10" width="14" height="10" rx="2" />
+                <path d="M6 10V7a4 4 0 0 1 8 0v3" />
+              </g>
+              <text class="svg-title" x="102" y="114">Root</text>
+              <text class="svg-sub svg-mono" x="102" y="134">ROOT_TOKEN · kept offline</text>
+
+              <!-- Admin CLI -->
+              <rect class="node-box" x="52" y="218" width="236" height="92" rx="8" />
+              <g class="svg-icon" transform="translate(70,250)">
+                <rect x="2" y="3" width="16" height="14" rx="2" />
+                <path d="M6 9l2.5 2L6 13" />
+                <path d="M10.5 13H14" />
+              </g>
+              <text class="svg-title" x="102" y="260">Admin CLI</text>
+              <text class="svg-sub svg-mono" x="102" y="280">vaultemort publish</text>
+
+              <!-- Hogvaults -->
+              <rect class="node-box" x="52" y="354" width="236" height="104" rx="8" />
+              <g class="svg-icon" transform="translate(70,392)">
+                <rect x="3" y="4" width="14" height="10" rx="1.5" />
+                <path d="M1 16h18" />
+              </g>
+              <text class="svg-title" x="102" y="394">Hogvaults</text>
+              <text class="svg-sub svg-mono" x="102" y="416">· web (WASM)</text>
+              <text class="svg-sub svg-mono" x="102" y="434">· tauri wrapper</text>
+
+              <!-- Group B: Vaultemort Mesh (Iroh Relay) -->
+              <rect class="group-box" x="430" y="28" width="340" height="456" rx="8" />
+              <text class="svg-eyebrow svg-mono" x="448" y="54">VAULTEMORT MESH (IROH RELAY)</text>
+
+              <!-- Signed revision -->
+              <rect id="node-revision" class="node-box" x="460" y="196" width="280" height="128" rx="8" />
+              <g class="svg-icon" transform="translate(480,236)">
+                <path d="M5 2h7l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" />
+                <path d="M12 2v5h5" />
+                <path d="M7 13h6" />
+                <path d="M7 16h4" />
+              </g>
+              <text class="svg-title" x="512" y="246">Signed revision</text>
+              <text class="svg-sub svg-mono" x="512" y="268">vaultemort.json · 1767312000</text>
+              <rect x="512" y="282" width="84" height="20" rx="4" fill="var(--add-bg)" stroke="var(--add-border)" stroke-width="1" />
+              <text class="svg-mono" x="554" y="296" font-size="10.5" fill="var(--add-ink)" text-anchor="middle">ed25519 ✓</text>
+
+              <!-- Group C: Members -->
+              <rect class="group-box" x="890" y="28" width="280" height="456" rx="8" />
+              <text class="svg-eyebrow svg-mono" x="908" y="54">MEMBERS</text>
+
+              <!-- App server -->
+              <rect class="node-box" data-member-node x="912" y="76" width="236" height="92" rx="8" />
+              <g class="svg-icon" transform="translate(930,108)">
+                <rect x="2" y="2" width="16" height="6" rx="1.5" />
+                <rect x="2" y="11" width="16" height="6" rx="1.5" />
+                <circle cx="14.5" cy="5" r="0.8" fill="currentColor" />
+                <circle cx="14.5" cy="14" r="0.8" fill="currentColor" />
+              </g>
+              <text class="svg-title" x="962" y="118">App server</text>
+              <text class="svg-sub svg-mono" x="962" y="138">run /app/ -- ./my-app</text>
+
+              <!-- CI runner -->
+              <rect class="node-box" data-member-node x="912" y="218" width="236" height="92" rx="8" />
+              <g class="svg-icon" transform="translate(930,250)">
+                <rect x="2" y="3" width="16" height="14" rx="2" />
+                <path d="M6 9l2.5 2L6 13" />
+                <path d="M10.5 13H14" />
+              </g>
+              <text class="svg-title" x="962" y="260">CI runner</text>
+              <text class="svg-sub svg-mono" x="962" y="280">get --uri memory://</text>
+
+              <!-- Redundant agent (dashed) -->
+              <rect class="node-box is-optional" data-member-node x="912" y="360" width="236" height="92" rx="8" />
+              <g class="svg-icon-muted" transform="translate(930,392)">
+                <rect x="2" y="2" width="16" height="6" rx="1.5" />
+                <rect x="2" y="11" width="16" height="6" rx="1.5" />
+                <circle cx="14.5" cy="5" r="0.8" fill="currentColor" />
+                <circle cx="14.5" cy="14" r="0.8" fill="currentColor" />
+              </g>
+              <text class="svg-title" x="962" y="402">Redundant agent</text>
+              <text class="svg-sub svg-mono" x="962" y="422">mesh node · no secrets</text>
+
+              <!-- Flows -->
+              <path class="flow flow-admin" d="M170,160 L170,214" marker-end="url(#arr-admin)" />
+              <text class="svg-mono" x="180" y="193" font-size="11" fill="var(--amber-ink)">add-admin</text>
+
+              <path id="path-pub-cli" class="flow flow-publish" d="M288,244 L456,244" marker-end="url(#arr-publish)" />
+              <text class="svg-mono" x="372" y="232" font-size="11" fill="var(--update-ink)" text-anchor="middle">change &amp; sign &amp; publish</text>
+
+              <path id="path-pub-hv" class="flow flow-publish" d="M288,406 L378,406 Q388,406 388,396 L388,286 Q388,276 398,276 L456,276" marker-end="url(#arr-publish)" />
+              <text class="svg-mono" x="396" y="346" font-size="11" fill="var(--update-ink)" text-anchor="start">sign in browser</text>
+
+              <path id="path-sync-1" class="flow flow-sync" d="M740,234 L820,234 Q830,234 830,224 L830,132 Q830,122 840,122 L908,122" marker-end="url(#arr-sync)" />
+              <text class="svg-mono" x="836" y="112" font-size="11" fill="var(--add-ink)">sync</text>
+
+              <path id="path-sync-2" class="flow flow-sync" d="M740,264 L908,264" marker-end="url(#arr-sync)" />
+
+              <path id="path-sync-3" class="flow flow-sync" d="M740,294 L820,294 Q830,294 830,304 L830,396 Q830,406 840,406 L908,406" marker-end="url(#arr-sync)" />
+
+              <!-- Signal dots -->
+              <circle class="signal" r="3.2" fill="var(--update-border)">
+                <animateMotion dur="6.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.375;1" calcMode="linear">
+                  <mpath href="#path-pub-cli" />
+                </animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.04;0.35;0.38;1" dur="6.4s" repeatCount="indefinite" />
+              </circle>
+
+              <circle class="signal" r="3.2" fill="var(--add-border)">
+                <animateMotion dur="6.4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.375;0.75;1" calcMode="linear">
+                  <mpath href="#path-sync-1" />
+                </animateMotion>
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.375;0.41;0.72;0.76;1" dur="6.4s" repeatCount="indefinite" />
+              </circle>
+
+              <circle class="signal" r="3.2" fill="var(--add-border)">
+                <animateMotion dur="6.4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.375;0.75;1" calcMode="linear">
+                  <mpath href="#path-sync-2" />
+                </animateMotion>
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.375;0.41;0.72;0.76;1" dur="6.4s" repeatCount="indefinite" />
+              </circle>
+
+              <circle class="signal" r="3.2" fill="var(--add-border)">
+                <animateMotion dur="6.4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.375;0.75;1" calcMode="linear">
+                  <mpath href="#path-sync-3" />
+                </animateMotion>
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.375;0.41;0.72;0.76;1" dur="6.4s" repeatCount="indefinite" />
+              </circle>
+            </svg>
+          </div>
+
+          <div class="diagram-legend" aria-label="Diagram legend">
+            <span class="legend-item"><span class="legend-line publish"></span>change &amp; sign &amp; publish</span>
+            <span class="legend-item"><span class="legend-line sync"></span>sync to granted readers</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Paths -->
+      <section class="section-rule section-block" id="paths">
+        <div class="container">
+          <p class="eyebrow">02 · PATHS</p>
+          <h2 class="section-h2">Organise secrets by path, isolate every worker.</h2>
+          <p class="lede">
+            Secrets live in a free-form path hierarchy with no artificial limits on how many
+            keys or nested apps a vault holds. Grant each worker only the exact path it needs.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Nested apps and environments</strong>: group secrets freely by app, service, or stage, such as <code>/prod/api/</code>, <code>/prod/billing/</code>, or <code>/staging/</code>.</li>
+            <li><strong>Strict per-worker separation</strong>: a member granted <code>/prod/billing/</code> decrypts only keys under that path and cannot read sibling apps.</li>
+            <li><strong>Unlimited storage</strong>: add as many paths and secrets as your infrastructure grows without per-secret pricing.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. CLI by Role -->
+      <section class="section-rule section-block" id="cli">
+        <div class="container">
+          <div class="grid-12">
+            <div class="col-1-4">
+              <p class="eyebrow">03 · CLI</p>
+              <h2 class="section-h2">Three core roles.</h2>
+              <div class="role-list">
+                <p class="role-item" data-role-desc="root">
+                  <strong>Root</strong> is the pinned trust anchor embedded in every token. Use it to
+                  bootstrap the vault and enroll rotatable admins, then keep it offline.
+                </p>
+                <p class="role-item is-active" data-role-desc="admin">
+                  <strong>Admin</strong> rotates secrets and grants path access. Each publish
+                  re-encrypts only affected paths and broadcasts a signed revision.
+                </p>
+                <p class="role-item" data-role-desc="member">
+                  <strong>Member</strong> holds only its own token and decrypts secrets under its
+                  granted paths. A member with no path grants can still run as a persistent mesh
+                  node to store and serve encrypted replicas without decrypting any secrets.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-5-12">
+              <div class="tabs-frame">
+                <div class="tabs-bar">
+                  <div class="tablist" role="tablist" aria-label="Vaultemort CLI roles">
+                    <button class="tab-btn" type="button" role="tab" id="tab-root" aria-controls="panel-root" aria-selected="false" data-role-tab="root">Root</button>
+                    <button class="tab-btn" type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="true" data-role-tab="admin">Admin</button>
+                    <button class="tab-btn" type="button" role="tab" id="tab-member" aria-controls="panel-member" aria-selected="false" data-role-tab="member">Member</button>
+                  </div>
+                  <button class="copy-btn" type="button" data-copy="active-tab">Copy</button>
+                </div>
+
+                <pre class="tab-panel" id="panel-root" role="tabpanel" aria-labelledby="tab-root"><span class="tab-panel-heading">Root</span><code><span class="t-dim"># 1. Generate the root identity (outputs ID and VAULTEMORT_TOKEN)</span>
+vaultemort generate-admin
+
+export VAULTEMORT_TOKEN=<span class="t-str">"<span class="t-ph">&lt;ROOT_TOKEN&gt;</span>"</span>
+
+<span class="t-dim"># 2. Initialize the vault</span>
+vaultemort publish <span class="t-flag">--no-confirm</span>
+
+<span class="t-dim"># 3. Create a rotatable admin identity (inherits root + mesh topic)</span>
+vaultemort generate-admin
+<span class="t-dim"># -&gt; save the printed ID as &lt;ADMIN_ID&gt; and VAULTEMORT_TOKEN as &lt;ADMIN_TOKEN&gt;</span>
+
+<span class="t-dim"># 4. Enroll the admin</span>
+vaultemort add-admin <span class="t-ph">&lt;ADMIN_ID&gt;</span></code></pre>
+
+                <pre class="tab-panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin"><span class="tab-panel-heading">Admin</span><code>export VAULTEMORT_TOKEN=<span class="t-str">"<span class="t-ph">&lt;ADMIN_TOKEN&gt;</span>"</span>
+
+<span class="t-dim"># 1. Publish secrets (applied in order in one atomic commit)</span>
+vaultemort publish \
+  <span class="t-flag">--set</span> /app/DB_URL <span class="t-str">"postgres://..."</span> \
+  <span class="t-flag">--set</span> /app/API_KEY <span class="t-str">"secret-1"</span>
+
+<span class="t-dim"># 2. Create a member and grant read access to /app/</span>
+vaultemort generate-member-id <span class="t-flag">--add-to</span> /app/
+
+<span class="t-dim"># 3. Update or revoke (revoking re-encrypts affected paths)</span>
+vaultemort publish <span class="t-flag">--set</span> /app/API_KEY <span class="t-str">"secret-2"</span>
+vaultemort remove-member /app/ <span class="t-ph">&lt;MEMBER_ID&gt;</span></code></pre>
+
+                <pre class="tab-panel" id="panel-member" role="tabpanel" aria-labelledby="tab-member"><span class="tab-panel-heading">Member</span><code>export VAULTEMORT_TOKEN=<span class="t-str">"<span class="t-ph">&lt;MEMBER_TOKEN&gt;</span>"</span>
+
+<span class="t-dim"># 1. Sync live over the mesh and supervise an app (restarts on change)</span>
+vaultemort run /app/ <span class="t-flag">--</span> ./my-app
+
+<span class="t-dim"># 2. Or run as a mesh-only peer without supervising an app (no secret access needed)</span>
+vaultemort agent
+
+<span class="t-dim"># 3. Or supervise an app watching only a local replica maintained by an agent</span>
+vaultemort run <span class="t-flag">--sync</span> local /app/ <span class="t-flag">--</span> ./my-app
+
+<span class="t-dim"># 4. One-shot read in CI without saving a replica to disk</span>
+vaultemort <span class="t-flag">--uri</span> memory:// get <span class="t-flag">--peers</span> <span class="t-ph">&lt;SEED_ID&gt;</span> /app/DB_URL</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Token and Peers -->
+      <section class="section-rule section-block" id="token-and-peers">
+        <div class="container">
+          <p class="eyebrow">04 · TOKEN AND PEERS</p>
+          <h2 class="section-h2">One token carries trust, peers, and identity.</h2>
+          <p class="lede">
+            Every node joins a vault with a single dot-separated <code>VAULTEMORT_TOKEN</code>,
+            which should always be treated as a secret as a whole. The same Ed25519 keypair acts as
+            the node's signing key, its Iroh peer ID, and (via X25519 conversion) its
+            <code>age</code> encryption identity.
+          </p>
+
+          <div class="token-strip" aria-label="Token format">
+            <span class="tok-root">&lt;root_id&gt;</span><span class="tok-dot">.</span><span class="tok-peer">[&lt;peer_id&gt;...]</span><span class="tok-dot">.</span><span class="tok-topic">&lt;vault_id&gt;</span><span class="tok-dot">.</span><span class="tok-secret">&lt;private_key&gt;</span>
+          </div>
+
+          <dl class="props-dl token-parts">
+            <div class="props-row">
+              <dt><span class="tok-root">root_id</span> <span class="chip">public</span></dt>
+              <dd>Pinned Ed25519 public key of the vault root. Every node uses it to verify the signature chain of incoming revisions.</dd>
+            </div>
+            <div class="props-row">
+              <dt><span class="tok-peer">peer_id…</span> <span class="chip">public · optional</span></dt>
+              <dd>One or more dot-separated bootstrap peer IDs embedded directly in the token. You can add additional peer IDs at any time for redundancy, or pass them with <code>--peers</code>.</dd>
+            </div>
+            <div class="props-row">
+              <dt><span class="tok-topic">vault_id</span> <span class="chip">public</span></dt>
+              <dd>Shared Iroh topic identifier that connects nodes belonging to the same vault on the vaultemort mesh.</dd>
+            </div>
+            <div class="props-row">
+              <dt><span class="tok-secret">private_key</span> <span class="chip chip-root">private</span></dt>
+              <dd>Each node has its own private key. Root and admins use their private keys to sign revisions and encrypt secrets for authorized readers, while members use theirs to decrypt granted paths. Because this key is embedded in the token, treat the entire token as a secret.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 6. Hogvaults Showcase -->
+      <section class="section-rule section-block" id="hogvaults">
+        <div class="container">
+          <p class="eyebrow">05 · HOGVAULTS</p>
+          <h2 class="section-h2">The UI and more.</h2>
+          <p class="lede">
+            Hogvaults is a browser UI for Vaultemort compiled to WebAssembly. Signing, decryption,
+            and key handling stay entirely in your browser and nothing is sent to a server.
+          </p>
+
+          <ul class="feature-list">
+            <li><strong>Staging queue</strong>: collect secret and member changes, inspect the diff, and sign one atomic revision.</li>
+            <li><strong>Labels &amp; notes</strong>: attach human-readable labels to member node IDs and notes to secrets, stored as admin-only encrypted metadata inside the vault.</li>
+            <li><strong>3rd-party credential rotation</strong>: rotate supported provider keys directly from the UI <em>(experimental feature)</em>.</li>
+          </ul>
+
+          <div class="carousel" data-carousel>
+            <div class="carousel-viewport">
+              <div
+                class="carousel-slide is-active"
+                data-title="Changes Queue"
+                data-desc="Stage additions, updates, and removals before signing and broadcasting."
+              >
+                <img class="img-light" src="assets/img/hogvaults-queue-light.png" alt="Hogvaults dashboard with pending changes in the Changes Queue sidebar (light theme)" />
+                <img class="img-dark" src="assets/img/hogvaults-queue-dark.png" alt="Hogvaults dashboard with pending changes in the Changes Queue sidebar (dark theme)" />
+              </div>
+
+              <div
+                class="carousel-slide"
+                data-title="Secrets"
+                data-desc="Browse secrets grouped by path with masked values and per-path actions."
+              >
+                <img class="img-light" src="assets/img/hogvaults-secrets-light.png" alt="Hogvaults Secrets view grouped by path (light theme)" loading="lazy" decoding="async" />
+                <img class="img-dark" src="assets/img/hogvaults-secrets-dark.png" alt="Hogvaults Secrets view grouped by path (dark theme)" loading="lazy" decoding="async" />
+              </div>
+
+              <div
+                class="carousel-slide"
+                data-title="Members"
+                data-desc="Generate member tokens, attach admin-only labels, and manage path grants."
+              >
+                <img class="img-light" src="assets/img/hogvaults-members-light.png" alt="Hogvaults Members view with path grants (light theme)" loading="lazy" decoding="async" />
+                <img class="img-dark" src="assets/img/hogvaults-members-dark.png" alt="Hogvaults Members view with path grants (dark theme)" loading="lazy" decoding="async" />
+              </div>
+
+              <div
+                class="carousel-slide"
+                data-title="Sign In"
+                data-desc="Open a vault in-memory with a VAULTEMORT_TOKEN and optional handshake peers."
+              >
+                <img class="img-light" src="assets/img/hogvaults-signin-light.png" alt="Hogvaults sign-in screen (light theme)" loading="lazy" decoding="async" />
+                <img class="img-dark" src="assets/img/hogvaults-signin-dark.png" alt="Hogvaults sign-in screen (dark theme)" loading="lazy" decoding="async" />
+              </div>
+            </div>
+
+            <div class="carousel-bar">
+              <p class="carousel-caption" data-carousel-caption></p>
+              <div class="carousel-controls">
+                <span class="carousel-count" data-carousel-count>1 / 4</span>
+                <div class="carousel-dots" role="tablist" aria-label="Choose screenshot">
+                  <button class="carousel-dot" type="button" role="tab" aria-selected="true" aria-label="Changes Queue screenshot"></button>
+                  <button class="carousel-dot" type="button" role="tab" aria-selected="false" aria-label="Secrets screenshot"></button>
+                  <button class="carousel-dot" type="button" role="tab" aria-selected="false" aria-label="Members screenshot"></button>
+                  <button class="carousel-dot" type="button" role="tab" aria-selected="false" aria-label="Sign In screenshot"></button>
+                </div>
+                <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous screenshot">←</button>
+                <button class="carousel-btn" type="button" data-carousel-next aria-label="Next screenshot">→</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="hv-tauri-note">
+            An experimental native Linux and macOS desktop client built as a Tauri wrapper is also
+            available in the Hogvaults repository, adding OS keyring storage for saved vault
+            connections.
+            <a class="link-arrow" href="https://github.com/vaultemort-org/hogvaults/releases" target="_blank" rel="noopener noreferrer">Hogvaults Releases ↗</a>
+            ·
+            <a class="link-arrow" href="docs/#hv-overview">Hogvaults docs →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. Technology and Requirements -->
+      <section class="section-rule section-block" id="technology">
+        <div class="container">
+          <p class="eyebrow">06 · TECHNOLOGY AND REQUIREMENTS</p>
+          <h2 class="section-h2">Technology and requirements.</h2>
+
+          <ul class="tech-list">
+            <li><a href="https://ed25519.cr.yp.to/" target="_blank" rel="noopener noreferrer">Ed25519</a>: signs every vault revision; nodes reject any update not chained to the pinned root identity.</li>
+            <li><a href="https://age-encryption.org/" target="_blank" rel="noopener noreferrer">age</a>: encrypts each secret per authorized reader; revoking a member re-encrypts only the affected paths.</li>
+            <li><a href="https://iroh.computer/" target="_blank" rel="noopener noreferrer">Iroh</a>: peer-to-peer QUIC sync with NAT traversal and relay fallback, with no central database or control plane required.</li>
+            <li><code>memory://</code>: sync from a peer and read secrets in CI without writing a replica to disk.</li>
+            <li><code>publish --check-timeout</code>: waits until a peer confirms the exact signed revision (default 20s).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 8. Use Cases + Story -->
+      <section class="section-rule section-block" id="use-cases">
+        <div class="container">
+          <p class="eyebrow">07 · USE CASES</p>
+          <h2 class="section-h2">Where Vaultemort fits.</h2>
+
+          <ul class="feature-list">
+            <li><strong>CI runners with one secret</strong>: store only a single runner <code>VAULTEMORT_TOKEN</code> in CI and fetch every other credential from the mesh on demand.</li>
+            <li><strong>Least-privilege per member</strong>: every worker or service gets access to just the paths it needs.</li>
+            <li><strong>VPS servers with one master secret</strong>: provision a server with a single token instead of syncing <code>.env</code> files across hosts.</li>
+            <li><strong>No secret broker to monitor</strong>: because distribution is decentralised, there is no central vault server to keep online or patch.</li>
+            <li><strong>Single place to revoke</strong>: rotate or revoke secrets and member grants from Hogvaults or the CLI in one commit.</li>
+            <li><strong>Auto-reload on env change</strong>: <code>vaultemort run</code> restarts supervised apps automatically when their readable secrets change.</li>
+            <li><strong>Unlimited storage divided by paths</strong>: split secrets cleanly across apps, services, and environments without hitting plan limits.</li>
+          </ul>
+
+          <div class="story-block" id="story">
+            <p class="eyebrow">STORY</p>
+            <h3>Why build another secrets tool?</h3>
+            <p>
+              In this era of AI-assisted hacking, I wanted to host and control my application secrets
+              myself rather than hand them to a third-party SaaS.
+            </p>
+            <p>
+              I looked at HashiCorp Vault, but it is centralised. I tried Infisical, but it is too
+              complex to set up and still centralised. AWS Secrets Manager and Bitwarden Secrets
+              Manager both get expensive quickly once you grow past a handful of services.
+            </p>
+            <p>
+              So I combined battle-tested technologies for distribution, signing, and encryption
+              (Iroh, Ed25519, and age) and built a decentralised secrets tool with no central server
+              to babysit.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Made with <span class="footer-heart" aria-label="love">♥</span> <a href="https://github.com/vaultemort-org" target="_blank" rel="noopener noreferrer">by Vaultemort team</a></span>
+        <span class="footer-links">
+          <a href="https://github.com/vaultemort-org/vaultemort" target="_blank" rel="noopener noreferrer">Vaultemort</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/vaultemort-org/hogvaults" target="_blank" rel="noopener noreferrer">Hogvaults</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>
