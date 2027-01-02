@@ -1,0 +1,14 @@
+{
+  "name": "vaultemort-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "marked": "^15.0.12"
+  }
+}

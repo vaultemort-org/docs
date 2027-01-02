@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentation · Vaultemort &amp; Hogvaults</title>
+    <meta
+      name="description"
+      content="Documentation for Vaultemort CLI and Hogvaults web and desktop UI."
+    />
+    <link rel="icon" type="image/png" href="../assets/img/vaultemort-icon.png" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("vaultemort-theme");
+          var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          if (theme === "dark") document.documentElement.dataset.theme = "dark";
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body class="page-docs">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="docs-nav">Menu</button>
+        <a class="brand" href="../">
+          <img src="../assets/img/vaultemort-icon.png" alt="" width="20" height="20" class="brand-icon" />
+          <span class="brand-name">vaultemort</span>
+          <span class="chip">v0.1.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary">
+          <a href="./" aria-current="page">Docs</a>
+          <a href="#hv-overview" class="hide-xs">Hogvaults</a>
+          <a href="https://github.com/vaultemort-org" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <!-- Left sidebar -->
+      <aside class="docs-nav" id="docs-nav" aria-label="Documentation navigation">
+        <div class="filter-wrap">
+          <input class="filter-input" id="docs-filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter documentation" />
+          <span class="filter-kbd">⌘K</span>
+        </div>
+
+{{SIDEBAR}}
+      </aside>
+
+      <!-- Center prose -->
+      <main class="docs-main">
+{{CONTENT}}
+      </main>
+
+      <!-- Right scroll-spy TOC -->
+      <aside class="docs-toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list" id="docs-toc-list"></ul>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Made with <span class="footer-heart" aria-label="love">♥</span> <a href="https://github.com/vaultemort-org" target="_blank" rel="noopener noreferrer">by Vaultemort team</a></span>
+        <span class="footer-links">
+          <a href="https://github.com/vaultemort-org/vaultemort" target="_blank" rel="noopener noreferrer">Vaultemort</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/vaultemort-org/hogvaults" target="_blank" rel="noopener noreferrer">Hogvaults</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../assets/app.js" defer></script>
+  </body>
+</html>
