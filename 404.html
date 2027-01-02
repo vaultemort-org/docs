@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 · Vaultemort</title>
+    <base href="/" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("vaultemort-theme");
+          var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          if (theme === "dark") document.documentElement.dataset.theme = "dark";
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="assets/img/vaultemort-icon.png" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./">
+          <img src="assets/img/vaultemort-icon.png" alt="" width="20" height="20" class="brand-icon" />
+          <span class="brand-name">vaultemort</span>
+          <span class="chip">v0.1.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary">
+          <a href="docs/">Docs</a>
+          <a href="docs/#hv-overview">Hogvaults</a>
+          <a href="https://github.com/vaultemort-org" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <main class="container section-block not-found">
+      <p class="eyebrow">404 · NOT FOUND</p>
+      <h1>This page does not exist.</h1>
+      <p class="lede">The path you requested is not in the Vaultemort documentation.</p>
+      <div class="actions">
+        <a class="btn-primary" href="./">Back to overview</a>
+        <a class="link-arrow" href="docs/">Read the docs →</a>
+      </div>
+    </main>
+
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>

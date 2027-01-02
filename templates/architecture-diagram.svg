@@ -1,0 +1,53 @@
+<div class="diagram-frame">
+<svg class="arch-svg" viewBox="0 0 1200 512" role="img" aria-label="Vaultemort static architecture diagram" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="d-arr-publish" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 Z" fill="var(--update-border)" /></marker>
+<marker id="d-arr-sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 Z" fill="var(--add-border)" /></marker>
+<marker id="d-arr-admin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 Z" fill="var(--amber-border)" /></marker>
+</defs>
+<rect class="group-box" x="30" y="28" width="280" height="456" rx="8" />
+<text class="svg-eyebrow svg-mono" x="48" y="54">CONTROL</text>
+<rect class="node-box is-optional" x="52" y="76" width="236" height="84" rx="8" />
+<text class="svg-title" x="72" y="114">Root</text>
+<text class="svg-sub svg-mono" x="72" y="134">ROOT_TOKEN · kept offline</text>
+<rect class="node-box" x="52" y="218" width="236" height="92" rx="8" />
+<text class="svg-title" x="72" y="260">Admin CLI</text>
+<text class="svg-sub svg-mono" x="72" y="280">vaultemort publish</text>
+<rect class="node-box" x="52" y="354" width="236" height="104" rx="8" />
+<text class="svg-title" x="72" y="394">Hogvaults</text>
+<text class="svg-sub svg-mono" x="72" y="416">· web (WASM)</text>
+<text class="svg-sub svg-mono" x="72" y="434">· tauri wrapper</text>
+<rect class="group-box" x="430" y="28" width="340" height="456" rx="8" />
+<text class="svg-eyebrow svg-mono" x="448" y="54">VAULTEMORT MESH (IROH RELAY)</text>
+<rect class="node-box" x="460" y="196" width="280" height="128" rx="8" />
+<text class="svg-title" x="484" y="246">Signed revision</text>
+<text class="svg-sub svg-mono" x="484" y="268">vaultemort.json · 1767312000</text>
+<rect x="484" y="282" width="84" height="20" rx="4" fill="var(--add-bg)" stroke="var(--add-border)" stroke-width="1" />
+<text class="svg-mono" x="526" y="296" font-size="10.5" fill="var(--add-ink)" text-anchor="middle">ed25519 ✓</text>
+<rect class="group-box" x="890" y="28" width="280" height="456" rx="8" />
+<text class="svg-eyebrow svg-mono" x="908" y="54">MEMBERS</text>
+<rect class="node-box" x="912" y="76" width="236" height="92" rx="8" />
+<text class="svg-title" x="932" y="118">App server</text>
+<text class="svg-sub svg-mono" x="932" y="138">run /app/ -- ./my-app</text>
+<rect class="node-box" x="912" y="218" width="236" height="92" rx="8" />
+<text class="svg-title" x="932" y="260">CI runner</text>
+<text class="svg-sub svg-mono" x="932" y="280">get --uri memory://</text>
+<rect class="node-box is-optional" x="912" y="360" width="236" height="92" rx="8" />
+<text class="svg-title" x="932" y="402">Redundant agent</text>
+<text class="svg-sub svg-mono" x="932" y="422">mesh node · no secrets</text>
+<path class="flow flow-admin" d="M170,160 L170,214" marker-end="url(#d-arr-admin)" />
+<text class="svg-mono" x="180" y="193" font-size="11" fill="var(--amber-ink)">add-admin</text>
+<path class="flow flow-publish" d="M288,244 L456,244" marker-end="url(#d-arr-publish)" />
+<text class="svg-mono" x="372" y="232" font-size="11" fill="var(--update-ink)" text-anchor="middle">change &amp; sign &amp; publish</text>
+<path class="flow flow-publish" d="M288,406 L378,406 Q388,406 388,396 L388,286 Q388,276 398,276 L456,276" marker-end="url(#d-arr-publish)" />
+<text class="svg-mono" x="396" y="346" font-size="11" fill="var(--update-ink)" text-anchor="start">sign in browser</text>
+<path class="flow flow-sync" d="M740,234 L820,234 Q830,234 830,224 L830,132 Q830,122 840,122 L908,122" marker-end="url(#d-arr-sync)" />
+<text class="svg-mono" x="836" y="112" font-size="11" fill="var(--add-ink)">sync</text>
+<path class="flow flow-sync" d="M740,264 L908,264" marker-end="url(#d-arr-sync)" />
+<path class="flow flow-sync" d="M740,294 L820,294 Q830,294 830,304 L830,396 Q830,406 840,406 L908,406" marker-end="url(#d-arr-sync)" />
+</svg>
+</div>
+<div class="diagram-legend" aria-label="Diagram legend">
+<span class="legend-item"><span class="legend-line publish"></span>change &amp; sign &amp; publish</span>
+<span class="legend-item"><span class="legend-line sync"></span>sync to granted readers</span>
+</div>
